@@ -1,0 +1,12 @@
+[project]
+name = "recomendador"
+version = "0.1.0"
+description = "Sistema híbrido de recomendación de productos para mascotas (Amazon Reviews 2023, Pet Supplies)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

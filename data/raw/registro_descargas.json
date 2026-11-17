@@ -1,0 +1,18 @@
+{
+  "interacciones_5core": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/5core/rating_only/Pet_Supplies.csv.gz",
+    "archivo": "interacciones_5core__Pet_Supplies.csv.gz",
+    "descripcion": "Interacciones 5-core (user_id, parent_asin, rating, timestamp)",
+    "tamano_bytes": 89075359,
+    "sha256": "22f5ab613faec0b9b77c0eab61ed7eca96e0dfa20e9442a2ddeea6bb58272086",
+    "fecha_descarga_utc": "2026-11-17T20:35:14+00:00"
+  },
+  "metadatos": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_Pet_Supplies.jsonl.gz",
+    "archivo": "metadatos__meta_Pet_Supplies.jsonl.gz",
+    "descripcion": "Metadatos de productos (título, descripción, características, categorías)",
+    "tamano_bytes": 399655746,
+    "sha256": "db164c7364ba5967f3fe6add2b8d62f38879bca9306a99b6dc875ac64a9d6b39",
+    "fecha_descarga_utc": "2026-11-17T20:36:28+00:00"
+  }
+}

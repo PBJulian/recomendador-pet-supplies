@@ -1,0 +1,4 @@
+# Colab ya trae pandas, numpy, scipy, scikit-learn, matplotlib, pyarrow, pyyaml,
+# requests, tqdm, joblib y tabulate. Sólo se agrega lo que falta, sin fijar
+# versiones que choquen con las preinstaladas.
+implicit>=0.7.2

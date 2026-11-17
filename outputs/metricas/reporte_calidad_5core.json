@@ -1,0 +1,28 @@
+{
+  "limpieza_interacciones": {
+    "filas_iniciales": 5277315,
+    "eliminadas_nulos": 0,
+    "eliminadas_rating_invalido": 0,
+    "eliminadas_fecha_invalida": 0,
+    "eliminadas_duplicado_usuario_producto": 0,
+    "filas_finales": 5277315,
+    "usuarios": 594800,
+    "productos": 114625,
+    "fecha_min": "2001-12-31 15:35:34+00:00",
+    "fecha_max": "2023-09-08 10:18:06.870000+00:00",
+    "segundos": 4.7
+  },
+  "metadatos": {
+    "nota": "ya existía, no se reprocesó",
+    "segundos": 0.0
+  },
+  "cobertura": {
+    "productos_en_metadatos_total": 492798,
+    "asin_duplicados_en_metadatos": 0,
+    "productos_en_interacciones": 114625,
+    "productos_con_metadatos": 114625,
+    "cobertura_metadatos": 1.0,
+    "productos_con_texto_util": 114517,
+    "proporcion_texto_util": 0.9991
+  }
+}

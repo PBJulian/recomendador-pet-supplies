@@ -1,0 +1,85 @@
+{
+  "dataset": "5core",
+  "cortes": {
+    "t1_ms": 1633043139043,
+    "t2_ms": 1660568773989,
+    "t1_fecha": "2021-09-30 23:05:39.043000+00:00",
+    "t2_fecha": "2022-08-15 13:06:13.989000+00:00",
+    "percentil_t1": 0.8,
+    "percentil_t2": 0.9,
+    "tamanos": {
+      "entrenamiento": {
+        "interacciones": "4221852",
+        "usuarios": "563187",
+        "productos": "98121",
+        "desde": "2001-12-31",
+        "hasta": "2021-09-30"
+      },
+      "validacion": {
+        "interacciones": "527731",
+        "usuarios": "216964",
+        "productos": "55626",
+        "desde": "2021-09-30",
+        "hasta": "2022-08-15"
+      },
+      "prueba": {
+        "interacciones": "527732",
+        "usuarios": "173567",
+        "productos": "53221",
+        "desde": "2022-08-15",
+        "hasta": "2023-09-08"
+      }
+    },
+    "muestra": {
+      "usuarios_elegibles": 444187,
+      "usuarios_muestra": 50000,
+      "evaluables_validacion_en_muestra": 9323,
+      "evaluables_prueba_en_muestra": 5604,
+      "semilla": 42
+    }
+  },
+  "k": 10,
+  "lambda": 0.7,
+  "als": {
+    "factors": 128,
+    "regularization": 0.01,
+    "iterations": 15,
+    "alpha": 10.0
+  },
+  "contenido": {
+    "max_features": 50000,
+    "min_df": 3,
+    "max_df": 0.5,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true
+  },
+  "validacion": {
+    "hibrido": {
+      "usuarios": 9323,
+      "ndcg@10": 0.011158114009285824,
+      "recall@10": 0.01833431579087484,
+      "hit_rate": 0.031642175265472486,
+      "cobertura_catalogo": 0.08003383577419716,
+      "proporcion_listas_completas": 1.0,
+      "proporcion_respaldo_popularidad": 0.002037970610318567,
+      "segundos_totales": 54.0299931670088,
+      "ms_por_usuario_en_bloque_p50": 5.551884354001231,
+      "ms_por_usuario_en_bloque_p95": 6.463781624999683
+    },
+    "referencia_popularidad": {
+      "usuarios": 9323,
+      "ndcg@10": 0.005455079170442373,
+      "recall@10": 0.010529834050964589,
+      "hit_rate": 0.017483642604311917,
+      "cobertura_catalogo": 0.00015287247378237075,
+      "proporcion_listas_completas": 1.0,
+      "proporcion_respaldo_popularidad": 0.0,
+      "segundos_totales": 7.359426584000175,
+      "ms_por_usuario_en_bloque_p50": 0.7800618335022591,
+      "ms_por_usuario_en_bloque_p95": 0.7902343125024345
+    }
+  }
+}

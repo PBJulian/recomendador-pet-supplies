@@ -1,0 +1,74 @@
+# Configuración central del proyecto.
+# Todas las rutas son relativas a la raíz del repositorio.
+# Notebooks, scripts y la aplicación leen este archivo mediante
+# recomendador.configuracion.cargar_configuracion().
+
+proyecto:
+  nombre: recomendador_pet_supplies
+  semilla: 42
+
+rutas:
+  datos_crudos: data/raw
+  datos_intermedios: data/interim
+  datos_procesados: data/processed
+  modelos: models
+  figuras: outputs/figuras
+  tablas: outputs/tablas
+  metricas: outputs/metricas
+  registros: outputs/registros
+
+# Fuentes oficiales de Amazon Reviews 2023 (McAuley Lab).
+# https://amazon-reviews-2023.github.io/
+fuentes:
+  url_base: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023
+  categoria: Pet_Supplies
+  archivos:
+    interacciones_5core:
+      ruta: benchmark/5core/rating_only/Pet_Supplies.csv.gz
+      descripcion: Interacciones 5-core (user_id, parent_asin, rating, timestamp)
+      obligatorio: true
+    metadatos:
+      ruta: raw/meta_categories/meta_Pet_Supplies.jsonl.gz
+      descripcion: Metadatos de productos (título, descripción, características, categorías)
+      obligatorio: true
+
+preparacion:
+  # Se omiten average_rating y rating_number de los metadatos: son agregados
+  # globales que incluyen el futuro (fuga temporal).
+  tamano_bloque_metadatos: 50000
+  min_caracteres_texto: 20
+
+senal:
+  umbral_positivo: 4.0   # rating >= 4 es interacción positiva
+
+particion:
+  percentil_t1: 0.80     # entrenamiento < t1
+  percentil_t2: 0.90     # validación [t1, t2), prueba >= t2
+  min_interacciones_entrenamiento: 5
+
+muestra:
+  max_usuarios: 50000    # usuarios elegibles (según entrenamiento) muestreados con semilla fija
+
+evaluacion:
+  k: 10
+  tamano_bloque_usuarios: 2000
+  n_remuestreos_bootstrap: 1000
+
+modelos:
+  # Componente de contenido del híbrido (TF-IDF).
+  contenido:
+    max_features: 50000
+    min_df: 3
+    max_df: 0.5
+    ngram_range: [1, 2]
+    sublinear_tf: true
+  # Componente colaborativo del híbrido (ALS implícito). Valores fijados a
+  # partir de una búsqueda preliminar en validación (nunca en prueba).
+  colaborativo:
+    factors: 128
+    regularization: 0.01
+    iterations: 15
+    alpha: 10.0
+  # Peso λ del componente colaborativo: se elige en validación.
+  hibrido:
+    rejilla_lambda: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]

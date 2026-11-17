@@ -1,0 +1,79 @@
+{
+  "lambda": 0.7,
+  "usuarios_evaluados": 5604,
+  "reporte_prueba": {
+    "periodo": "prueba",
+    "interacciones_periodo": 527732,
+    "positivos_periodo": 417986,
+    "positivos_usuario_nuevo": 142191,
+    "positivos_fuera_catalogo": 100319,
+    "positivos_usuario_historial_corto": 92822,
+    "positivos_ya_vistos": 0,
+    "usuarios_evaluables": 49718,
+    "positivos_evaluables": 82654,
+    "usuarios_con_positivo_en_periodo": 144628,
+    "usuarios_evaluables_total": 49718,
+    "usuarios_evaluados_muestra": 5604
+  },
+  "resultados": {
+    "hibrido": {
+      "usuarios": 5604.0,
+      "ndcg@10": 0.010166498030362913,
+      "recall@10": 0.016795564331401575,
+      "hit_rate": 0.02694503925767309,
+      "cobertura_catalogo": 0.05895781738873432,
+      "proporcion_listas_completas": 1.0,
+      "proporcion_respaldo_popularidad": 0.0010706638115631692,
+      "segundos_totales": 32.048986833993695,
+      "ms_por_usuario_en_bloque_p50": 5.733861416501895,
+      "ms_por_usuario_en_bloque_p95": 6.0439978539980075
+    },
+    "referencia_popularidad": {
+      "usuarios": 5604.0,
+      "ndcg@10": 0.005420048099298316,
+      "recall@10": 0.011122971970134711,
+      "hit_rate": 0.01641684511063526,
+      "cobertura_catalogo": 0.00015287247378237075,
+      "proporcion_listas_completas": 1.0,
+      "proporcion_respaldo_popularidad": 0.0,
+      "segundos_totales": 4.473644917001366,
+      "ms_por_usuario_en_bloque_p50": 0.7896640625003783,
+      "ms_por_usuario_en_bloque_p95": 0.797019707999425
+    }
+  },
+  "intervalo_hibrido_vs_popularidad": {
+    "diferencia": 0.004746449931064596,
+    "ic_inferior": 0.002656646668097037,
+    "ic_superior": 0.007082753987269385,
+    "n_usuarios": 5604,
+    "n_remuestreos": 1000
+  },
+  "mejora_relativa_ndcg": 0.8757209980625589,
+  "latencia": {
+    "modelo": "hibrido",
+    "n": 300,
+    "latencia_ms_p50": 5.636853999021696,
+    "latencia_ms_p95": 8.195277743288898,
+    "latencia_ms_max": 12.830458996177185
+  },
+  "por_grupo": {
+    "hibrido": {
+      "5-9": 0.009504080115380948,
+      "10-19": 0.011804699110747595,
+      "20-49": 0.010849722995542033,
+      "50+": 0.004947322043166975
+    },
+    "popularidad": {
+      "5-9": 0.005737388267468323,
+      "10-19": 0.004308856126878315,
+      "20-49": 0.005438037392624833,
+      "50+": 0.0123141689082484
+    },
+    "usuarios": {
+      "5-9": 3577,
+      "10-19": 1476,
+      "20-49": 479,
+      "50+": 72
+    }
+  }
+}

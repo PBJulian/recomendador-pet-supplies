@@ -1,0 +1,24 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+
+# Datos y artefactos pesados (se regeneran con los notebooks / scripts)
+data/raw/*
+data/interim/*
+data/processed/*
+models/*
+!data/raw/registro_descargas.json
+!**/.gitkeep
+
+# Resultados por usuario (pesados); las tablas y figuras sí se versionan
+outputs/metricas/*_por_usuario.parquet
+
+# LaTeX
+reports/latex/*.aux
+reports/latex/*.log
+reports/latex/*.out
+reports/latex/*.toc
