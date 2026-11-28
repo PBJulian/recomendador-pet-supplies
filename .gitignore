@@ -22,3 +22,7 @@ reports/latex/*.aux
 reports/latex/*.log
 reports/latex/*.out
 reports/latex/*.toc
+
+# Frontend web
+frontend/node_modules/
+frontend/dist/

@@ -70,18 +70,39 @@ class ServicioRecomendacion:
         orden = np.argsort(-contrib.data)[:n]
         return [self.vocabulario[j] for j in contrib.col[orden]]
 
-    def _tabla(self, recs, perfil, explicacion_base) -> pd.DataFrame:
-        """explicacion_base: texto común o función índice_producto -> texto."""
+    def _parecido_en_origen(self, origen, indice: int) -> int | None:
+        """Producto de `origen` con mayor similitud de texto (coseno) con `indice`."""
+        origen = np.asarray(origen, dtype=int)
+        if len(origen) == 0:
+            return None
+        sim = (self.matriz_productos[origen] @ self.matriz_productos[indice].T).toarray().ravel()
+        mejor = int(np.argmax(sim))
+        return int(origen[mejor]) if sim[mejor] > 0 else None
+
+    def _tabla(self, recs, perfil, explicacion_base, motivo_base=None, origen=None,
+               peso_colab=None) -> pd.DataFrame:
+        """explicacion_base / motivo_base: valor común o función índice_producto -> valor.
+
+        Además del texto (`explicacion`, usado por la demo Streamlit) devuelve campos
+        estructurados para otras interfaces: `motivo` (colaborativo | contenido |
+        popularidad), `terminos`, `parecido_a` (producto del historial con mayor
+        similitud de texto, sólo cuando el motivo es contenido) y `peso_colaborativo`.
+        """
         filas = []
         for pos, i in enumerate(recs, start=1):
             terminos = self._terminos(perfil, i) if perfil is not None else []
             explicacion = explicacion_base(i) if callable(explicacion_base) else explicacion_base
+            motivo = motivo_base(i) if callable(motivo_base) else motivo_base
             if terminos:
                 explicacion += " Comparte términos con tu historial: " + ", ".join(terminos) + "."
+            parecido = (self._parecido_en_origen(origen, i)
+                        if motivo == "contenido" and origen is not None else None)
             fila = self.productos.iloc[i]
             filas.append({"posicion": pos, "indice": int(i), "titulo": fila["titulo"],
                           "tipo_mascota": fila.get("categoria_nivel_1", ""), "precio": fila.get("precio"),
-                          "imagen_url": fila.get("imagen_url", ""), "explicacion": explicacion.strip()})
+                          "imagen_url": fila.get("imagen_url", ""), "explicacion": explicacion.strip(),
+                          "motivo": motivo, "terminos": list(terminos), "parecido_a": parecido,
+                          "peso_colaborativo": None if peso_colab is None else float(peso_colab(i))})
         return pd.DataFrame(filas)
 
     # -- API pública ------------------------------------------------------
@@ -107,14 +128,22 @@ class ServicioRecomendacion:
         recs = self._ordenar(puntajes, self._mascara(vistos, tipo_mascota), k)
         aporte_colab, aporte_contenido = self.lam * sc[0], (1 - self.lam) * st[0]
 
-        def base(i):
+        def motivo(i):
             if estrategia.startswith("popularidad"):
-                return "Entre los más valorados positivamente en entrenamiento."
-            if aporte_colab[i] >= aporte_contenido[i]:
-                return "Principalmente por patrones de usuarios con historial parecido (colaborativo)."
-            return "Principalmente por similitud de texto con tu historial (contenido)."
+                return "popularidad"
+            return "colaborativo" if aporte_colab[i] >= aporte_contenido[i] else "contenido"
 
-        tabla = self._tabla(recs, perfil, base)
+        def base(i):
+            return {"popularidad": "Entre los más valorados positivamente en entrenamiento.",
+                    "colaborativo": "Principalmente por patrones de usuarios con historial parecido (colaborativo).",
+                    "contenido": "Principalmente por similitud de texto con tu historial (contenido)."}[motivo(i)]
+
+        def peso_colab(i):
+            total = aporte_colab[i] + aporte_contenido[i]
+            return aporte_colab[i] / total if total > 0 else self.lam
+
+        tabla = self._tabla(recs, perfil, base, motivo, positivos if len(positivos) else None,
+                            None if estrategia.startswith("popularidad") else peso_colab)
         return Recomendacion(tabla, estrategia, (time.perf_counter() - t0) * 1000)
 
     def recomendar_nuevo(self, indices_elegidos: list[int], k: int = 10,
@@ -128,4 +157,6 @@ class ServicioRecomendacion:
             perfil, puntajes, estrategia = None, self.a["popularidad"][None, :], "popularidad"
         recs = self._ordenar(puntajes, self._mascara(indices_elegidos, tipo_mascota), k)
         base = "" if perfil is not None else "Entre los más valorados positivamente en entrenamiento."
-        return Recomendacion(self._tabla(recs, perfil, base), estrategia, (time.perf_counter() - t0) * 1000)
+        motivo = "contenido" if perfil is not None else "popularidad"
+        tabla = self._tabla(recs, perfil, base, motivo, indices_elegidos if perfil is not None else None)
+        return Recomendacion(tabla, estrategia, (time.perf_counter() - t0) * 1000)
