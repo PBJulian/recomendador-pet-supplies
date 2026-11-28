@@ -21,7 +21,7 @@ function Contador({ valor, formato }: { valor: number; formato: (n: number) => s
       setN(valor);
       return;
     }
-    const control = animate(0, valor, { duration: 1.4, ease: EASE, onUpdate: setN });
+    const control = animate(0, valor, { duration: 0.8, ease: EASE, onUpdate: setN });
     return () => control.stop();
   }, [visto, valor, reducir]);
   return <span ref={ref}>{formato(n)}</span>;
@@ -39,7 +39,7 @@ function Barra({ partes }: { partes: { ancho: number; clase: string; etiqueta: s
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.1 + i * 0.12 }}
+            transition={{ duration: 0.45, ease: EASE, delay: 0.05 + i * 0.06 }}
           />
         ))}
       </div>
@@ -283,7 +283,7 @@ export default function ModeloPagina() {
   return (
     <>
       <header className="cabecera-pagina contenedor cabecera-modelo">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
           <p className="eyebrow">Cómo funciona</p>
           <Titular as="h1" className="display display--medio" cuando="carga" texto="Recomendaciones que se pueden explicar." />
           <p className="lead">Cada producto llega con su razón. Aquí está, sin tecnicismos, cómo se decide y qué tan bien funciona.</p>

@@ -41,7 +41,7 @@ export function Titular({ as: Tag = "h2", texto, suave, className, id, cuando = 
               className={`pal__in ${p.suave ? "pal--suave" : ""}`}
               initial={{ y: "112%" }}
               {...anim}
-              transition={{ duration: 1, ease: EASE, delay: retraso + i * 0.045 }}
+              transition={{ duration: 0.55, ease: EASE, delay: Math.min(retraso, 0.05) + i * 0.025 }}
             >
               {p.t}
             </motion.span>

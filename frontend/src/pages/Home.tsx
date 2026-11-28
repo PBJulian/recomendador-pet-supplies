@@ -13,7 +13,7 @@ import { useAsync, useTitulo } from "../hooks";
 const entrada = (delay: number) => ({
   initial: { opacity: 0, y: 26 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.9, ease: EASE, delay },
+  transition: { duration: 0.5, ease: EASE, delay: delay * 0.5 },
 });
 
 type Vitrina = { n: number; tipos: { clave: string; etiqueta: string; n: number }[]; populares: Record<string, Producto[]> };
@@ -50,7 +50,7 @@ function Galeria({ productos }: { productos: Producto[] }) {
           <motion.div
             initial={{ opacity: 0, y: 70, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.1, ease: EASE, delay: 0.55 + Math.abs(i - 2) * 0.09 }}
+            transition={{ duration: 0.6, ease: EASE, delay: 0.2 + Math.abs(i - 2) * 0.05 }}
           >
             <Link to={`/producto/${p.indice}`} aria-label={p.titulo}>
               <ProductImage imagen={p.imagen} titulo={p.titulo} etiqueta={p.tipo_etiqueta} anchos={[320, 640]} sizes="(max-width: 820px) 33vw, 260px" prioridad={i === 2} />

@@ -23,7 +23,7 @@ export const PESTANAS_PARA_TI = [
 export function CabeceraParaTi({ eyebrow, titulo, texto }: { eyebrow: string; titulo: string; texto: string }) {
   return (
     <header className="cabecera-pagina contenedor">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
         <p className="eyebrow">{eyebrow}</p>
         <Titular as="h1" className="h1-grande" cuando="carga" texto={titulo} />
         <p className="lead">{texto}</p>

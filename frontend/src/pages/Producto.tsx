@@ -72,12 +72,12 @@ export default function ProductoPagina() {
           )}
         </nav>
         <div className="producto__cuerpo">
-          <motion.div className="producto__imagen" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: EASE }}>
+          <motion.div className="producto__imagen" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: EASE }}>
             {p ? <ProductImage imagen={p.imagen} titulo={p.titulo} etiqueta={p.tipo_etiqueta} anchos={[480, 800, 1100]} sizes="(max-width: 820px) 92vw, 560px" prioridad /> : <div className="imagen imagen--cargando" />}
           </motion.div>
           <div className="producto__texto">
             {p ? (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.1 }}>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.05 }}>
                 <p className="eyebrow">{[p.tipo_etiqueta, p.categoria_etiqueta].filter(Boolean).join(" · ")}</p>
                 <h1 className="producto__titulo">{p.titulo}</h1>
                 {p.tienda && <p className="meta">De {p.tienda}</p>}

@@ -41,7 +41,7 @@ function PesoSenales({ peso }: { peso: number }) {
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
           style={{ width: `${peso * 100}%` }}
         />
       </div>

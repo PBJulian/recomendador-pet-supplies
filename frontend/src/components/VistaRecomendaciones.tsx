@@ -24,7 +24,7 @@ type Props = {
 export function VistaRecomendaciones({ pedir, clave, contexto, tipo, onTipo, k, onK, textoCarga, encabezado }: Props) {
   const yaHuboResultados = useRef(false);
   const { data, error, loading, recargar } = useAsync<Recomendacion>(
-    (signal) => conDuracionMinima(pedir(k, tipo, signal), yaHuboResultados.current ? 250 : 650),
+    (signal) => conDuracionMinima(pedir(k, tipo, signal), yaHuboResultados.current ? 0 : 150),
     [clave, k, tipo],
     true,
   );
@@ -54,7 +54,7 @@ export function VistaRecomendaciones({ pedir, clave, contexto, tipo, onTipo, k, 
               <EstadoError mensaje={error.message} onReintentar={recargar} />
             </motion.div>
           ) : !data ? (
-            <motion.div key="carga" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+            <motion.div key="carga" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
               <ResultadosEsqueleto texto={textoCarga} />
             </motion.div>
           ) : data.items.length === 0 ? (
@@ -74,7 +74,7 @@ export function VistaRecomendaciones({ pedir, clave, contexto, tipo, onTipo, k, 
               key="datos"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: loading ? 0.4 : 1, y: 0 }}
-              transition={{ duration: loading ? 0.2 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: loading ? 0.15 : 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
               {error && <EstadoError mensaje={error.message} onReintentar={recargar} />}
               <ListaRecomendaciones rec={data} contexto={contexto} />
