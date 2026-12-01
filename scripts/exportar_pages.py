@@ -171,10 +171,29 @@ def exportar_vecinos(salida: Path, estado) -> None:
                                              "fragmento_resumenes": TAM_FRAGMENTO})
 
 
+def exportar_tambien(salida: Path, estado) -> None:
+    """"También valoraron" (coocurrencia + ALS, api/navegacion.py): uint32[N*30] por fragmento."""
+    nav = estado.navegacion
+    n = estado.catalogo.n
+    carpeta = salida / "tambien"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    for f, inicio in enumerate(range(0, n, TAM_FRAGMENTO_VECINOS)):
+        fin = min(n, inicio + TAM_FRAGMENTO_VECINOS)
+        listas = nav.tambien_lote(np.arange(inicio, fin), N_VECINOS)
+        bloque = np.full((fin - inicio, N_VECINOS), 0xFFFFFFFF, dtype="<u4")
+        for r, lista in enumerate(listas):
+            bloque[r, :len(lista)] = lista
+        (carpeta / f"{f}.bin").write_bytes(bloque.tobytes())
+        if f % 40 == 0:
+            print(f"  también valoraron: fragmento {f + 1} ({time.time() - t0:.0f} s)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default=str(RAIZ / "frontend" / "estatico" / "datos"))
     ap.add_argument("--sin-vecinos", action="store_true")
+    ap.add_argument("--solo-tambien", action="store_true", help="sólo regenera tambien/")
     args = ap.parse_args()
     salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
@@ -186,8 +205,12 @@ def main() -> None:
     print("Cargando artefactos del modelo…")
     with TestClient(crear_app()) as cliente:
         estado = cliente.app.state.e
+        if args.solo_tambien:
+            exportar_tambien(salida, estado)
+            return
         exportar_api(salida, cliente, estado)
         exportar_catalogo(salida, estado)
+        exportar_tambien(salida, estado)
         if not args.sin_vecinos:
             exportar_vecinos(salida, estado)
     print(f"Listo: {salida}")

@@ -3,11 +3,11 @@
 // publica en GitHub Pages sin ningún cambio.
 
 import type { Perfil, PerfilDetalle, Recomendacion } from "../api";
-import { catalogo, json, productoDetalle } from "./datos";
-import { recomendarContenido } from "./motor";
+import { catalogo, json, productoDetalle, tambienDe } from "./datos";
+import { recomendarContenido, recomendarNavegacion } from "./motor";
 
 type Precalculado = {
-  resumen: unknown;
+  resumen: { lambda: number };
   modelo: unknown;
   perfiles: { perfiles: Perfil[]; total: number };
   categorias: Record<string, unknown>;
@@ -85,6 +85,12 @@ async function atender(metodo: string, url: URL, cuerpo: unknown): Promise<unkno
       const k = Math.min(20, Math.max(1, Number(p.get("k") ?? 8) | 0));
       return recomendarContenido([await indiceValido(m[1])], k, null, false);
     }
+    if ((m = ruta.match(/^\/api\/productos\/(-?\d+)\/tambien$/))) {
+      const i = await indiceValido(m[1]);
+      const k = Math.min(30, Math.max(1, Number(p.get("k") ?? 12) | 0));
+      const c = await catalogo();
+      return { items: (await tambienDe(i)).slice(0, k).map((j) => c.producto(j)) };
+    }
     if (ruta === "/api/perfiles") {
       const r = (await precalculado()).perfiles;
       const tipo = p.get("tipo");
@@ -103,6 +109,14 @@ async function atender(metodo: string, url: URL, cuerpo: unknown): Promise<unkno
       const amplia = datos.recs[`${b.tipo || ""}|20`];
       if (!amplia) throw new Invalido(`Tipo de mascota desconocido: ${b.tipo}`);
       return { ...amplia, items: amplia.items.slice(0, k) };
+    }
+    if (ruta === "/api/recomendaciones/navegacion") {
+      const c = await catalogo();
+      const indices = [...new Set((b.indices ?? []).map(Number))];
+      if (!indices.length || indices.length > 20) throw new Invalido("Se necesitan entre 1 y 20 productos vistos");
+      if (indices.some((i) => !Number.isInteger(i) || i < 0 || i >= c.n))
+        throw new Invalido("Alguno de los productos vistos no existe en el catálogo");
+      return recomendarNavegacion(indices, k, (await precalculado()).resumen.lambda);
     }
     if (ruta === "/api/recomendaciones/nuevo") {
       const c = await catalogo();

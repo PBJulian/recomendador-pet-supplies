@@ -87,3 +87,15 @@ def test_perfiles_coinciden_con_el_servicio(cliente):
 def test_modelo_sin_metricas_no_falla(cliente):
     m = cliente.get("/api/modelo").json()
     assert m["lambda"] == 0.4 and m["prueba"] is None
+
+
+def test_tambien_y_navegacion(cliente):
+    t = cliente.get("/api/productos/3/tambien", params={"k": 5}).json()["items"]
+    assert 0 < len(t) <= 5 and 3 not in {p["indice"] for p in t}
+    assert cliente.get("/api/productos/9999/tambien").status_code == 404
+    r = cliente.post("/api/recomendaciones/navegacion", json={"indices": [3, 7], "k": 6}).json()
+    assert 0 < len(r["items"]) <= 6
+    assert not {3, 7} & {i["producto"]["indice"] for i in r["items"]}
+    assert {i["motivo"] for i in r["items"]} <= {"colaborativo", "contenido"}
+    assert all(i["parecido_a"]["indice"] in (3, 7) for i in r["items"])
+    assert cliente.post("/api/recomendaciones/navegacion", json={"indices": []}).status_code == 422

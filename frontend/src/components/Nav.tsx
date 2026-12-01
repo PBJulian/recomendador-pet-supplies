@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { BuscadorGlobal, useAtajoBuscar } from "./BuscadorGlobal";
+import { IconoBuscar } from "./icons";
 import { EASE } from "./Reveal";
 
 const ENLACES = [
@@ -13,6 +15,12 @@ const ENLACES = [
 export function Nav() {
   const [abierto, setAbierto] = useState(false);
   const [bajado, setBajado] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+  const abrirBuscador = useCallback(() => {
+    setAbierto(false);
+    setBuscando(true);
+  }, []);
+  useAtajoBuscar(abrirBuscador);
   const { pathname } = useLocation();
 
   useEffect(() => setAbierto(false), [pathname]);
@@ -48,6 +56,9 @@ export function Nav() {
             </li>
           ))}
         </ul>
+        <button type="button" className="nav__buscar" onClick={abrirBuscador} aria-label="Buscar productos (atajo: /)">
+          <IconoBuscar size={17} />
+        </button>
         <Link to="/para-ti" className="btn btn--primario btn--chico nav__cta">
           Recomiéndame
         </Link>
@@ -64,6 +75,7 @@ export function Nav() {
         </button>
       </nav>
     </header>
+      <BuscadorGlobal abierto={buscando} onCerrar={() => setBuscando(false)} />
       <AnimatePresence>
         {abierto && (
           <motion.div

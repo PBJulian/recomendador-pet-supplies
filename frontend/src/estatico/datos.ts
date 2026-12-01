@@ -155,3 +155,19 @@ export const mapa = () =>
     return { n, pos };
   });
 export const regiones = () => json<Region[]>("mapa_regiones.json");
+
+// --- "también valoraron" (coocurrencia + ALS; ver api/navegacion.py) ----------------------------
+const fragmentoTambien = (f: number) => una(`tambien-${f}`, async () => new Uint32Array(await binario(`tambien/${f}.bin`)));
+
+export async function tambienDe(i: number): Promise<number[]> {
+  const info = await infoVecinos();
+  const v = await fragmentoTambien(Math.floor(i / info.fragmento));
+  const base = (i % info.fragmento) * info.vecinos;
+  const lista: number[] = [];
+  for (let a = 0; a < info.vecinos; a++) {
+    const j = v[base + a];
+    if (j === 0xffffffff) break;
+    lista.push(j);
+  }
+  return lista;
+}

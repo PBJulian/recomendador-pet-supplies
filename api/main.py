@@ -31,6 +31,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from api.catalogo import Catalogo  # noqa: E402
 from api.etiquetas import ETIQUETA_TIPO  # noqa: E402
+from api.navegacion import Navegacion  # noqa: E402
 from recomendador.artefactos import cargar_artefactos  # noqa: E402
 from recomendador.catalogo_web import NOMBRE_ARCHIVO, construir_catalogo_web  # noqa: E402
 from recomendador.servicio import ServicioRecomendacion  # noqa: E402
@@ -81,6 +82,7 @@ class Estado:
         self.servicio = ServicioRecomendacion(artefactos)
         self.catalogo = Catalogo(artefactos["productos"], artefactos["popularidad"], extra)
         self.perfiles = self._construir_perfiles()
+        self.navegacion = Navegacion(artefactos, self.servicio, self.catalogo.con_imagen, self.catalogo.tipos)
 
     def _construir_perfiles(self) -> list[dict]:
         """Perfiles de ejemplo: usuarios reales (anonimizados) con historial suficiente.
@@ -178,6 +180,11 @@ class PeticionPerfil(BaseModel):
     tipo: str | None = None
 
 
+class PeticionNavegacion(BaseModel):
+    indices: list[int] = Field(default_factory=list, min_length=1, max_length=20)
+    k: int = Field(10, ge=1, le=20)
+
+
 class PeticionNuevo(BaseModel):
     indices: list[int] = Field(default_factory=list, max_length=40)
     k: int = Field(10, ge=1, le=20)
@@ -264,6 +271,35 @@ def crear_app(artefactos: dict | None = None, raiz: Path = RAIZ, version: str = 
         e = estado(request)
         indice = producto_o_404(e, indice)
         return e.respuesta(e.servicio.recomendar_nuevo([indice], k))
+
+    @app.get("/api/productos/{indice}/tambien")
+    def tambien(request: Request, indice: int, k: int = Query(12, ge=1, le=30)):
+        """Clientes que valoraron este producto también valoraron (coocurrencia + ALS)."""
+        e = estado(request)
+        indice = producto_o_404(e, indice)
+        return {"items": [e.catalogo.producto(j) for j in e.navegacion.tambien(indice, k)]}
+
+    @app.post("/api/recomendaciones/navegacion")
+    def recomendar_navegacion(request: Request, peticion: PeticionNavegacion):
+        """Inspirado en lo que viste: productos abiertos en la sesión, del más reciente al más antiguo."""
+        import time
+
+        e = estado(request)
+        indices = list(dict.fromkeys(e.catalogo.validar(peticion.indices)))
+        if len(indices) != len(set(peticion.indices)):
+            raise HTTPException(422, "Alguno de los productos vistos no existe en el catálogo")
+        t0 = time.perf_counter()
+        filas = e.navegacion.navegacion(indices, peticion.k)
+        ms = (time.perf_counter() - t0) * 1000
+        return {"estrategia": "hibrido",
+                "estrategia_detalle": f"navegación (λ = {e.navegacion.lam})",
+                "milisegundos": round(ms, 1),
+                "items": [{"posicion": n, "producto": e.catalogo.producto(f["indice"]), "motivo": f["motivo"],
+                           "explicacion": ("Lo valoraron clientes con gustos parecidos." if f["motivo"] == "colaborativo"
+                                           else "Su descripción se parece a la de un producto que viste."),
+                           "terminos": [], "parecido_a": e.catalogo.producto(f["origen"]),
+                           "peso_colaborativo": None} for n, f in enumerate(filas, start=1)],
+                "base": [e.catalogo.producto(i) for i in indices]}
 
     # -- perfiles de ejemplo ----------------------------------------------------------------
     @app.get("/api/perfiles")

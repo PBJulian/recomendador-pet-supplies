@@ -6,6 +6,7 @@ import { IconoFlecha, IconoFlechaIzq } from "../components/icons";
 import { ProductImage } from "../components/ProductImage";
 import { EASE, Reveal } from "../components/Reveal";
 import { ScrollText } from "../components/ScrollText";
+import { InspiradoEnLoQueViste } from "../components/SeccionesTienda";
 import { Titular } from "../components/Titular";
 import { formatoPrecio, miles } from "../format";
 import { useAsync, useTitulo } from "../hooks";
@@ -218,6 +219,8 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      <InspiradoEnLoQueViste />
 
       <section className="seccion" aria-labelledby="como-t">
         <div className="contenedor">

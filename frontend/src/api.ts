@@ -179,4 +179,8 @@ export const api = {
   recomendarNuevo: (indices: number[], k: number, tipo?: string, s?: AbortSignal) =>
     post<Recomendacion>("/api/recomendaciones/nuevo", { indices, k, tipo: tipo || null }, s),
   modelo: (s?: AbortSignal) => get<Modelo>("/api/modelo", s),
+  tambien: (id: number, k = 12, s?: AbortSignal) =>
+    get<{ items: Producto[] }>(`/api/productos/${id}/tambien?k=${k}`, s).then((r) => r.items),
+  recomendarNavegacion: (indices: number[], k = 12, s?: AbortSignal) =>
+    post<Recomendacion>("/api/recomendaciones/navegacion", { indices, k }, s),
 };

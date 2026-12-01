@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { IconoExterno, IconoFlecha } from "../components/icons";
@@ -7,7 +8,9 @@ import { ProductTile } from "../components/ProductTile";
 import { EASE, Reveal } from "../components/Reveal";
 import { EstadoError, TilesEsqueleto } from "../components/States";
 import { formatoPrecio } from "../format";
+import { registrarVisto } from "../historial";
 import { useAsync, useTitulo } from "../hooks";
+import { TambienValoraron } from "../components/SeccionesTienda";
 
 function Similares({ id }: { id: number }) {
   const { data, error, recargar } = useAsync((s) => api.similares(id, 8, s), [id]);
@@ -43,6 +46,9 @@ export default function ProductoPagina() {
   const id = Number(useParams().id);
   const { data: p, error, recargar } = useAsync((s) => api.producto(id, s), [id]);
   useTitulo(p?.titulo.slice(0, 60));
+  useEffect(() => {
+    if (p) registrarVisto(p);
+  }, [p]);
 
   if (!Number.isInteger(id)) return <EstadoError mensaje="El enlace del producto no es válido." />;
   if (error)
@@ -108,6 +114,7 @@ export default function ProductoPagina() {
           </div>
         </div>
       </article>
+      {p && <TambienValoraron id={id} />}
       {p && <Similares id={id} />}
     </>
   );

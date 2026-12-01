@@ -6,7 +6,7 @@
 // aproximación muy cercana (sólo se pierden productos que no están en el top 30 de ninguno).
 
 import type { ItemRecomendacion, Recomendacion } from "../api";
-import { catalogo, productoDetalle, vecinosDe, vocabulario } from "./datos";
+import { catalogo, infoVecinos, productoDetalle, tambienDe, vecinosDe, vocabulario } from "./datos";
 
 const POPULAR = "Entre los más valorados positivamente en entrenamiento.";
 
@@ -71,5 +71,69 @@ export async function recomendarContenido(elegidos: number[], k: number, tipo?: 
     milisegundos: Math.round(ms * 10) / 10,
     items,
     base: conBase ? elegidos.map((i) => c.producto(i)) : [],
+  };
+}
+
+// --- Inspirado en lo que viste (misma lógica que api/navegacion.py) ------------------------------
+export async function recomendarNavegacion(vistos: number[], k: number, lam: number): Promise<Recomendacion> {
+  const c = await catalogo();
+  const info = await infoVecinos();
+  const [colab, texto] = await Promise.all([
+    Promise.all(vistos.map((i) => tambienDe(i))),
+    Promise.all(vistos.map(async (i) => (await vecinosDe(i)).map((v) => v.j))),
+  ]);
+  const t0 = performance.now();
+  const excluir = new Set(vistos);
+  const ordenar = (porVisto: number[][]) => {
+    const puntaje = new Map<number, number>();
+    const origen = new Map<number, [number, number]>();
+    porVisto.forEach((lista, n) => {
+      const reciente = 1 / (1 + 0.5 * n);
+      lista.forEach((j, r) => {
+        if (excluir.has(j) || !c.conImagen[j]) return;
+        const aporte = reciente * (1 - r / info.vecinos);
+        puntaje.set(j, (puntaje.get(j) ?? 0) + aporte);
+        const o = origen.get(j);
+        if (!o || aporte > o[1]) origen.set(j, [vistos[n], aporte]);
+      });
+    });
+    return [...puntaje.keys()].sort((a, b) => puntaje.get(b)! - puntaje.get(a)! || a - b).map((j) => [j, origen.get(j)![0]] as const);
+  };
+  const ordenados = { colaborativo: ordenar(colab), contenido: ordenar(texto) };
+  const cuota = { colaborativo: lam, contenido: 1 - lam };
+  const usados = { colaborativo: 0, contenido: 0 };
+  const pos = { colaborativo: 0, contenido: 0 };
+  const motivos = ["colaborativo", "contenido"] as const;
+  const filas: { j: number; motivo: (typeof motivos)[number]; origen: number }[] = [];
+  const elegidos = new Set<number>();
+  while (filas.length < k) {
+    const disp = motivos.filter((m) => pos[m] < ordenados[m].length);
+    if (!disp.length) break;
+    const m = disp.reduce((a, b) => {
+      const va = cuota[a] * (filas.length + 1) - usados[a];
+      const vb = cuota[b] * (filas.length + 1) - usados[b];
+      return vb > va || (vb === va && b === "colaborativo") ? b : a;
+    });
+    const [j, origen] = ordenados[m][pos[m]++];
+    if (elegidos.has(j)) continue;
+    elegidos.add(j);
+    usados[m]++;
+    filas.push({ j, motivo: m, origen });
+  }
+  const ms = performance.now() - t0;
+  return {
+    estrategia: "hibrido",
+    estrategia_detalle: `navegación (λ = ${lam})`,
+    milisegundos: Math.round(ms * 10) / 10,
+    items: filas.map((f, n) => ({
+      posicion: n + 1,
+      producto: c.producto(f.j),
+      motivo: f.motivo,
+      explicacion: f.motivo === "colaborativo" ? "Lo valoraron clientes con gustos parecidos." : "Su descripción se parece a la de un producto que viste.",
+      terminos: [],
+      parecido_a: c.producto(f.origen),
+      peso_colaborativo: null,
+    })),
+    base: vistos.map((i) => c.producto(i)),
   };
 }
