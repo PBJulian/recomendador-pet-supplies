@@ -6,6 +6,7 @@ import { EASE } from "./Reveal";
 const ENLACES = [
   { a: "/tienda", t: "Tienda" },
   { a: "/para-ti", t: "Para ti" },
+  { a: "/mapa", t: "Mapa" },
   { a: "/modelo", t: "Cómo funciona" },
 ];
 

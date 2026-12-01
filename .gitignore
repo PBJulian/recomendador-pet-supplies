@@ -26,3 +26,7 @@ reports/latex/*.toc
 # Frontend web
 frontend/node_modules/
 frontend/dist/
+
+# Exportación estática para GitHub Pages (se regenera con scripts/exportar_pages.py)
+frontend/estatico/
+frontend/dist-pages/

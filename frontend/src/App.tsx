@@ -15,6 +15,7 @@ import Resultados from "./pages/Resultados";
 import Tienda from "./pages/Tienda";
 
 const Modelo = lazy(() => import("./pages/Modelo"));
+const Mapa = lazy(() => import("./pages/Mapa"));
 
 export default function App() {
   const location = useLocation();
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="/para-ti/perfiles" element={<Perfiles />} />
                 <Route path="/para-ti/perfiles/:pos" element={<PerfilDetalle />} />
                 <Route path="/modelo" element={<Modelo />} />
+                <Route path="/mapa" element={<Mapa />} />
                 <Route path="*" element={<NoEncontrada />} />
               </Routes>
             </Suspense>
